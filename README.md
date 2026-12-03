@@ -1,6 +1,6 @@
 # CORA iOS SDK
 
-CORA iOS SDK 提供訪客識別（`cora_id`）、自動與手動事件追蹤、App 內行銷活動、實驗旗標。最低支援 iOS 13.0。
+CORA iOS SDK 提供訪客識別（`cora_id`）、自動與手動事件追蹤、App 內行銷活動、實驗旗標。最低支援 iOS 13.0，同一份套件也支援 tvOS 15.0 以上（Apple TV，見 [§6.4](#64-apple-tvtvos)）。
 
 **適用對象**：要把 CORA SDK 接進自家 iOS App 的工程師。
 
@@ -44,6 +44,7 @@ App 的 bundle id 必須先在後台「品牌設定 → App」註冊，否則後
 | 項目 | 需求 |
 |---|---|
 | 最低系統 | iOS 13.0（Package.swift `.iOS(.v13)`、podspec `deployment_target 13.0`）；iOS 13 沒有 ATT（iOS 14 起才有），不送 `att_status` 與 IDFA |
+| tvOS | 15.0 以上（Package.swift `.tvOS(.v15)`、podspec `tvos.deployment_target 15.0`），同一個 product / pod，不需另外安裝 |
 | 開發工具 | Xcode 16 以上（`swift-tools-version:6.0`） |
 | 安裝方式 | Swift Package Manager 或 CocoaPods |
 
@@ -58,7 +59,7 @@ Expo / React Native App 請改用 `@tvbstw/cora-expo-sdk`，最低系統以該�
 
 ```swift
 // Package.swift
-.package(url: "https://github.com/tvbstw/sdk-cora-ios.git", from: "1.2.0"),
+.package(url: "https://github.com/tvbstw/sdk-cora-ios.git", from: "1.3.0"),
 // target 依需要加入：
 .product(name: "CORAIdentitySDK", package: "sdk-cora-ios"),
 .product(name: "CORACampaigns", package: "sdk-cora-ios"),
@@ -68,8 +69,8 @@ Expo / React Native App 請改用 `@tvbstw/cora-expo-sdk`，最低系統以該�
 
 ```ruby
 # Podfile
-pod 'CORAIdentitySDK', :podspec => 'https://raw.githubusercontent.com/tvbstw/sdk-cora-ios/1.2.0/CORAIdentitySDK.podspec'
-pod 'CORACampaigns',   :podspec => 'https://raw.githubusercontent.com/tvbstw/sdk-cora-ios/1.2.0/CORACampaigns.podspec'  # 需要行銷活動時
+pod 'CORAIdentitySDK', :podspec => 'https://raw.githubusercontent.com/tvbstw/sdk-cora-ios/1.3.0/CORAIdentitySDK.podspec'
+pod 'CORACampaigns',   :podspec => 'https://raw.githubusercontent.com/tvbstw/sdk-cora-ios/1.3.0/CORACampaigns.podspec'  # 需要行銷活動時
 ```
 
 SDK 以預編譯的 XCFramework 發佈（放在各版本 Release 的附件），SPM 與 CocoaPods 都下載同一份檔案，App 端不需要編譯 SDK。兩個 XCFramework 皆為 dynamic framework，Xcode 會自動嵌入 App。
@@ -405,6 +406,28 @@ SDK 不會自己監聽 ScrollView，**沒有呼叫 `reportScroll`，以「捲動
 | `_blank`（預設） | 以 `SFSafariViewController` 開啟；若為 CORA 管理的品牌網域，會自動帶入訪客身分 |
 | `_self` | 交給 App：設定 `CORACampaignCenter.shared.onCampaignLink = { url in ... }`，由您的路由處理 |
 
+tvOS 的連結行為不同，見 [§6.4](#64-apple-tvtvos)。
+
+### 6.4 Apple TV（tvOS）
+
+活動在 Apple TV 上只靠遙控器（Siri Remote、舊款遙控器、遊戲手把）操作，App 不需要額外設定（SPEC-010 §4.4.6）：
+
+| 遙控器 | 行為 |
+|---|---|
+| 活動出現 | 立即取得焦點，焦點不會移回 App，直到活動關閉。初始焦點依序為：按鈕 → 整張可點的圖片 / 輪播目前這張 → Email 輸入框 → 關閉鈕 |
+| 滑動 / 方向鍵 | 在活動內移動焦點。焦點在輪播圖片上時，左右切換上一張 / 下一張（到頭循環）；圓點也可取得焦點 |
+| 按下觸控板（select） | 等同點擊目前焦點，事件與手機相同 |
+| Menu / 返回鍵 | 等同按關閉鈕（發 `campaign_dismissed`、套用同一套頻率限制）；系統鍵盤開著時先收鍵盤，不關閉活動 |
+| 活動關閉後 | 焦點回到活動出現前 App 的焦點元件；該元件已不在畫面上時由系統決定 |
+
+- 取得焦點的元件會放大並加陰影；關閉鈕另加外框，尺寸小也看得出來。
+- 焦點停在輪播上時暫停自動輪播，移開後恢復。
+- 進場動畫一律淡入，不使用側滑。
+- 連結：tvOS 沒有 `SFSafariViewController`。`_self` 先交給 `onCampaignLink`，沒設定時與 `_blank`、`_external` 一樣用 `UIApplication.shared.open` 交給系統；系統開不了就略過，不顯示錯誤。點擊事件照常送出、活動照常關閉。
+- 電視沒有捲動頁面：`reportScroll(_:)` 在 tvOS 不做任何事，以捲動深度為顯示時機的活動不會顯示。
+
+tvOS 上不存在的 API（tvOS 沒有 WebKit 與 `SFSafariViewController`）：`CORA.shared.registerWebView(_:configuration:)`、`CORA.shared.syncWebViewCookie(for:in:)`、`WKWebView.loadWithCORA(_:completion:)`、`CORAWebViewBridge` 已停用的注入方法，以及 `CORA.shared.handleNotificationResponse(_:)`（tvOS 沒有 `UNNotificationResponse`）。`CORA.shared.externalBrowserURL(for:)` 與其他 API 與 iOS 相同。
+
 ---
 
 ## 7. WebView
@@ -499,7 +522,7 @@ CORA **不提供**與 mParticle 同名的相容層：同名的類別或 module �
 ## 10. 已知限制
 
 - **離開意圖（`exit_intent`）觸發不支援**：以此為顯示時機的活動不會在 App 內顯示。
-- **捲動深度（`scroll_depth`）觸發**：需由 App 呼叫 `reportScroll(_:)`，否則不顯示。
+- **捲動深度（`scroll_depth`）觸發**：需由 App 呼叫 `reportScroll(_:)`，否則不顯示；tvOS 一律不顯示。
 - **嵌入式（inline）樣板尚未提供**。
 - **自動 page_view 僅涵蓋 UIKit**：SwiftUI 畫面需手動 `setScreen`。
 - **活動的頁面網址條件**：App 畫面使用 `https://ios.app/...`，與網站網址不同，後台需另設 App 版條件。
