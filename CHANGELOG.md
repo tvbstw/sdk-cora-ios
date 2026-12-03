@@ -6,15 +6,6 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Added
-- 裝置綁定（SPEC-027 B2）：保存後端 `GET /api/v1/identity` 核發的 install secret（Keychain，存取等級與 Keychain access group 同 `cora_id`，`kSecAttrAccessibleAfterFirstUnlock`），之後每個帶 `X-Cora-Client-Id` 的請求加上 `X-Cora-Install-Secret`。App 不需要任何設定，也沒有讀取 secret 的公開 API
-- collect / opt-in / anonymize 收到 403 `IDENTITY_DEVICE_NOT_BOUND` 時，自動呼叫一次 `GET /api/v1/identity` 取得或更新 secret 後重送一次；後端改發新 `cora_id` 時一併採用
-
-### Changed
-- 改以預編譯 XCFramework 發佈：SPM 改用 binary target，CocoaPods 改用 `:podspec =>` 指向該版本的 podspec（舊的 `:git` / `:tag` 寫法不再適用），API 與行為不變
-- `GET /api/v1/identity` 一次只送一個，後一個等前一個的回應寫入本機後才送出（輪替期間並行會讓先存到的 secret 被撤銷）
-- `reset()` 會連同 install secret 一起清除
-
 ## [1.2.0] - 2026-11-29
 
 ### Added
@@ -23,7 +14,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   - App 有 Firebase iOS SDK 時，執行期讀取 Firebase 的 APNs token、FCM token 與 Firebase Installation ID（不在編譯期依賴 Firebase）
   - 通知權限已授權但這次啟動 App 沒註冊遠端通知時，SDK 補呼叫一次 `registerForRemoteNotifications()`（不跳權限詢問）。Info.plist 設 `CORAAutoRegisterForRemoteNotifications = NO` 可關閉
   - APNs 環境依 `embedded.mobileprovision` 的 `aps-environment` 判斷（`development` = `sandbox`，其他或沒有該檔 = `production`；模擬器一律 `sandbox`）
-- 推播：新增 `CORAPushProvider`（`apns` / `fcm` / `fcmFID` / `expo`）、`setPushToken(_:provider:)` 與 `setAPNsToken(_:)`；手動傳 `""` 清除該種 token，且在出現新值（與清除當下已知的 token、最後一次自動取得的 token 都不同）之前不會被自動收集填回；清除前從沒取得過 token 時，清除後自動取得的第一個也不寫入；清除狀態在 `anonymize` / `reset` 後保留
+- 推播：新增 `CORAPushProvider`（`apns` / `fcm` / `fcmFID` / `expo`）、`setPushToken(_:provider:)` 與 `setAPNsToken(_:)`；手動傳 `""` 清除該種 token，且在出現新值之前不會被自動收集填回；清除狀態在 `anonymize` / `reset` 後保留
 - install 回報新增 `push_tokens`（每種 token 一筆，含 `source: auto | manual`，`apns` 另帶 `environment`），同時保留舊欄位 `push_token`（= FCM token）給舊版後端
 
 ### Changed

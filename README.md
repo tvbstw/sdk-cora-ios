@@ -58,7 +58,7 @@ Expo / React Native App 請改用 `@tvbstw/cora-expo-sdk`，最低系統以該�
 
 ```swift
 // Package.swift
-.package(url: "https://github.com/tvbstw/sdk-cora-ios.git", from: "1.3.0"),
+.package(url: "https://github.com/tvbstw/sdk-cora-ios.git", from: "1.2.0"),
 // target 依需要加入：
 .product(name: "CORAIdentitySDK", package: "sdk-cora-ios"),
 .product(name: "CORACampaigns", package: "sdk-cora-ios"),
@@ -68,8 +68,8 @@ Expo / React Native App 請改用 `@tvbstw/cora-expo-sdk`，最低系統以該�
 
 ```ruby
 # Podfile
-pod 'CORAIdentitySDK', :podspec => 'https://raw.githubusercontent.com/tvbstw/sdk-cora-ios/1.3.0/CORAIdentitySDK.podspec'
-pod 'CORACampaigns',   :podspec => 'https://raw.githubusercontent.com/tvbstw/sdk-cora-ios/1.3.0/CORACampaigns.podspec'  # 需要行銷活動時
+pod 'CORAIdentitySDK', :podspec => 'https://raw.githubusercontent.com/tvbstw/sdk-cora-ios/1.2.0/CORAIdentitySDK.podspec'
+pod 'CORACampaigns',   :podspec => 'https://raw.githubusercontent.com/tvbstw/sdk-cora-ios/1.2.0/CORACampaigns.podspec'  # 需要行銷活動時
 ```
 
 SDK 以預編譯的 XCFramework 發佈（放在各版本 Release 的附件），SPM 與 CocoaPods 都下載同一份檔案，App 端不需要編譯 SDK。兩個 XCFramework 皆為 dynamic framework，Xcode 會自動嵌入 App。
