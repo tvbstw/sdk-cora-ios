@@ -6,6 +6,9 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Removed
+- 不再於通知權限 granted 時自動寫入推播同意；`optIn(channel: "push")` 直接回 `false`、不送出請求。App Push 只看系統通知權限與 token，App 內的「接收行銷推播」開關被使用者關掉時，改為對每一種 token 呼叫 `setPushToken("", provider:)`，再打開時傳回 token（SPEC-011-app-push-gaps §4.4）
+
 ## [1.3.0] - 2026-12-03
 
 ### Added

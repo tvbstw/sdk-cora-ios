@@ -202,17 +202,17 @@ CORA.shared.appendUserAttribute("interests", "sports")           // 附加到陣
 ### 3.5 optIn（管道同意）
 
 ```swift
-CORA.shared.optIn(channel: "push", optIn: true) { ok in /* 後端接受才為 true */ }
+CORA.shared.optIn(channel: "sms", optIn: true) { ok in /* 後端接受才為 true */ }
 ```
 
 | 參數 | 說明 |
 |---|---|
-| `channel` | `push` / `line` / `email` / `sms` |
+| `channel` | `line` / `email` / `sms`。`push` 直接回 `false`、不送出請求：App Push 只看系統通知權限，沒有推播同意 |
 | `optIn` | 預設 `true` |
 | `source` | 預設 `sdk`；明確訂閱用 `inline:<brand>:<campaign_id>` 或 `survey:<brand>:<campaign_id>` |
 | `consentText` | 當時顯示給訪客的同意文字；`inline:*` / `survey:*` 必填 |
 
-> **Email 的語意**：`channel` 為 `email` 且 `optIn: false` 時，等同「退訂這個品牌的所有 Email」（品牌由 write key／App 註冊對應，對不到品牌則退訂所有品牌）；不再寫入 Email 同意紀錄，`optIn: true` 也不會讓人進入寄送名單，訂閱電子報請走名單訂閱。`push` / `line` / `sms` 維持原本的同意語意。
+> **Email 的語意**：`channel` 為 `email` 且 `optIn: false` 時，等同「退訂這個品牌的所有 Email」（品牌由 write key／App 註冊對應，對不到品牌則退訂所有品牌）；不再寫入 Email 同意紀錄，`optIn: true` 也不會讓人進入寄送名單，訂閱電子報請走名單訂閱。`line` / `sms` 維持原本的同意語意。
 
 ### 3.6 setOptOut（全面停止蒐集）
 
@@ -327,16 +327,26 @@ CORA.shared.setPushToken("", provider: .apns)           // 清除該種 token
 
 - 每種 token 各自存在 Keychain（僅限本機），隨 `POST /api/v1/sdk/install` 的 `push_tokens` 上報；FCM token 另外以舊欄位 `push_token` 上報給舊版後端。沒有任何 token 時兩個欄位都不帶，舊行為不變。
 - 手動傳入與自動收集的同種 token 以最後寫入為準。
-- 傳 `""` 表示「這台裝置不要收 CORA 推播」：後端清除該種 token，之後自動收集與 `setAPNsToken` 都不會把同一個 token 填回，直到出現新的 token。這個狀態綁在裝置上，`anonymize` / `reset` 後仍保留，所以**登出時不要傳 `""`**，否則下一位使用者也收不到。
+- 傳 `""` 表示「這台裝置不要收 CORA 推播」：後端清除該種 token，之後自動收集與 `setAPNsToken` 都不會把同一個 token 填回，直到出現新的 token。這個狀態綁在裝置上，`anonymize` / `reset` 後仍保留，所以**登出時不要傳 `""`**，否則下一位使用者也收不到。App 內的「接收行銷推播」開關是這台裝置的設定，關閉時正好用 `""` 清除（見下方 App Store 4.5.4）。
 - token 不會寫進 log。
 - SDK 在啟動與回到前景時讀取系統通知權限（`granted` / `denied` / `not_determined` / `provisional`），token 或權限有變就重報一次 install。
-- 權限為 `granted` 時，SDK 自動送一次 `optIn(channel: "push", optIn: true, source: "sdk")`（轉為 granted 或換 `cora_id` 後才會再送）；權限關閉**不會**寫入 `false`。App 內的「不接收行銷推播」開關請自行呼叫 `optIn(channel: "push", optIn: false)`。
+- 系統通知權限就是推播開關：權限為 `granted` 且有有效 token 的裝置就收得到 CORA 推播，SDK 不另外寫推播同意。
 
 #### 前景顯示、delegate 時機與同意（SPEC-011 §4.14）
 
 - **前景顯示**：App 在前景時 iOS 預設不顯示通知。實作 `userNotificationCenter(_:willPresent:withCompletionHandler:)` 並回傳 `[.banner, .list]`，否則前景收不到畫面。
 - **delegate 設定時機**：`UNUserNotificationCenter.current().delegate` 必須在 App 啟動完成前（`application(_:willFinishLaunchingWithOptions:)` 或 `didFinishLaunchingWithOptions`）設定；太晚設定時，冷啟動當下的點擊可能漏掉，`notification_click` 就不會送出。
-- **App Store 4.5.4**：行銷推播必須在 App 畫面上以同意文字明確取得同意，且 App 內要能退訂。CORA 在系統權限為 `granted` 時會自動 `optIn(push)`，**不會**檢查 App 是否顯示過同意文字——這是上線前提，由品牌 App 負責：顯示同意文字、提供 App 內退訂開關，關閉時呼叫 `optIn(channel: "push", optIn: false)`。
+- **App Store 4.5.4**：行銷推播必須在 App 畫面上以同意文字明確取得同意，且 App 內要能退訂。CORA 只看系統通知權限與 token，**不會**檢查 App 是否顯示過同意文字——這是上線前提，由品牌 App 負責：顯示同意文字、提供 App 內「接收行銷推播」開關。使用者關掉時把每一種 token 都清掉；再打開時，對關掉時清掉的每一種 token 用 `setPushToken(_:provider:)` 手動傳回目前的值。`setAPNsToken` 與自動收集都算自動來源，**不會**解除 `""` 的清除，所以 APNs 也要走手動：
+
+  ```swift
+  // 關閉
+  for provider in CORAPushProvider.allCases { CORA.shared.setPushToken("", provider: provider) }
+  // 重新開啟（App 有用到的每一種）
+  CORA.shared.setPushToken(deviceToken.map { String(format: "%02x", $0) }.joined(), provider: .apns)
+  CORA.shared.setPushToken(fcmToken, provider: .fcm)
+  ```
+
+  `optIn(channel: "push", …)` 已不再接受。1.3.0 與更早的版本會在權限 granted 時寫入推播同意；後端改為只看通知權限後不再讀取它，所以這版 SDK 要在後端更新之後才發佈。
 
 ### 5.5 推播點擊
 
