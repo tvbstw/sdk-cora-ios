@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name         = 'CORAIdentitySDK'
-  s.version      = '1.3.0'
+  s.version      = '1.4.0'
   s.summary      = 'CORA identity and event tracking SDK for iOS and tvOS.'
   s.homepage     = 'https://github.com/tvbstw/sdk-cora-ios'
   s.license      = { :type => 'Proprietary', :text => 'Copyright TVBS. All rights reserved. See LICENSE in https://github.com/tvbstw/sdk-cora-ios.' }
