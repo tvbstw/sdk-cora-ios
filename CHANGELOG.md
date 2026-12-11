@@ -6,6 +6,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-12
+
 ### Added
 - `setScreen` 新增 `properties: [String: Any]?`，自訂屬性併入該次 `page_view`；`url`、`path`、`screen`、`page_location`、`page_path`、`page_referrer` 不可覆寫，非空字串的 `page_title` 取代預設標題，`category` 參數優先於 `properties["category"]`
 
