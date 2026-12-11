@@ -239,6 +239,10 @@ CORA.shared.setOptOut(false)  // 恢復
 
 ```swift
 CORA.shared.setScreen("ArticleDetail", path: "12345", params: ["from": "push"], category: "news")
+
+CORA.shared.setScreen("ArticleDetail", path: "12345", properties: [
+    "content_title": "標題", "content_id": "12345", "content_tags": ["a", "b"],
+])
 ```
 
 | 參數 | 說明 |
@@ -247,6 +251,9 @@ CORA.shared.setScreen("ArticleDetail", path: "12345", params: ["from": "push"], 
 | `path` | 選填子路徑（例如文章 ID） |
 | `params` | 選填 query 參數 |
 | `category` | 選填內容分類 |
+| `properties` | 選填自訂屬性（自由 key），併入該次 `page_view`；值型別同 `track`，可用 `NSNull()` 表示空值 |
+
+`properties` 規則：`url`、`path`、`screen`、`page_location`、`page_path`、`page_referrer` 由 SDK 填寫，傳入同名 key 會被丟棄；`page_title` 傳入非空字串時取代預設標題；同時給 `category` 參數與 `properties["category"]` 時以參數為準；空字串 key 會被忽略。2 秒內同一畫面的重複呼叫仍只送第一筆。
 
 **SwiftUI 畫面必須手動呼叫 `setScreen`**（例如 `.onAppear`），自動 page_view 只涵蓋 UIKit。
 
