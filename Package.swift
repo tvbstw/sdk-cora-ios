@@ -11,13 +11,13 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "CORAIdentitySDK",
-            url: "https://github.com/tvbstw/sdk-cora-ios/releases/download/1.4.0/CORAIdentitySDK.xcframework.zip",
-            checksum: "a11b6cad701261018639c21fdeae54a5ab766abf922be77f2dfcc7bd6e524af3"
+            url: "https://github.com/tvbstw/sdk-cora-ios/releases/download/1.4.1/CORAIdentitySDK.xcframework.zip",
+            checksum: "a9acfc69214093ff06334fd198440cd31f4b56204320517e2c686683bfb429be"
         ),
         .binaryTarget(
             name: "CORACampaigns",
-            url: "https://github.com/tvbstw/sdk-cora-ios/releases/download/1.4.0/CORACampaigns.xcframework.zip",
-            checksum: "ec2ec26ba85cbde59e8c65435309007c6e6d15c58bdd835801931266803195e7"
+            url: "https://github.com/tvbstw/sdk-cora-ios/releases/download/1.4.1/CORACampaigns.xcframework.zip",
+            checksum: "211ec259de6bd1bf53b4f52548b00c2574b98867c7a0a9a2e3a31ae4e6cdf4b2"
         ),
     ]
 )
