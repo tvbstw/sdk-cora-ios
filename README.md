@@ -332,7 +332,7 @@ CORA.shared.setPushToken(fcmToken)                      // 1.1.0 既有寫法，
 CORA.shared.setPushToken("", provider: .apns)           // 清除該種 token
 ```
 
-- 每種 token 各自存在 Keychain（僅限本機），隨 `POST /api/v1/sdk/install` 的 `push_tokens` 上報；FCM token 另外以舊欄位 `push_token` 上報給舊版後端。沒有任何 token 時兩個欄位都不帶，舊行為不變。
+- 每種 token 各自存在 Keychain（僅限本機），隨 `POST /api/v1/sdk/install` 的 `push_tokens` 上報。沒有任何 token 時不帶這個欄位，舊行為不變。
 - 手動傳入與自動收集的同種 token 以最後寫入為準。
 - 傳 `""` 表示「這台裝置不要收 CORA 推播」：後端清除該種 token，之後自動收集與 `setAPNsToken` 都不會把同一個 token 填回，直到出現新的 token。這個狀態綁在裝置上，`anonymize` / `reset` 後仍保留，所以**登出時不要傳 `""`**，否則下一位使用者也收不到。App 內的「接收行銷推播」開關是這台裝置的設定，關閉時正好用 `""` 清除（見下方 App Store 4.5.4）。
 - token 不會寫進 log。

@@ -6,6 +6,11 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-14
+
+### Removed
+- install 回報不再送舊欄位 `push_token`，只送 `push_tokens`（後端自 SPEC-003 v0.19.20 起以 `push_tokens` 為準，同帶時忽略 `push_token`）；升級後第一次啟動會重報一次 install（fingerprint 改變）
+
 ## [1.4.0] - 2026-12-12
 
 ### Added
